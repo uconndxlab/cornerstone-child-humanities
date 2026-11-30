@@ -1,0 +1,522 @@
+/* =========================================================
+   Humanities archive — essay listing and single essay
+   ========================================================= */
+
+
+
+.archive-list,
+.essay, .archive-hero {
+    --ink: #20252b;
+    --muted: #545d66;
+    --subtle: #f3f5f7;
+    --navy: #000e2f;
+    --red: #7D0103;
+    --keyword: #800000;
+    --gold: #FDCA01;
+    --brown: #AD5400;
+    --dark-grey: #333333;
+    --purple: #4D017D;
+    --gray: #D9D9D9;
+    --blue: #0042AD;
+    --teal: #026B6D;
+    --muted: rgba(0, 14, 47, 0.6);
+    --sans: "Proxima Nova", sans-serif;
+    --serif: "Roboto-Slab", serif;
+    color: var(--ink);
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+.archive-hero {
+    font-family: var(--sans);
+}
+
+#archive-results {
+    position: relative;
+    transition: opacity 0.2s ease;
+}
+
+#archive-results.loading {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: progress;
+}
+
+.archive-list *,
+.essay * {
+    box-sizing: border-box;
+}
+
+.archive-list a:focus-visible,
+.essay a:focus-visible,
+.essay button:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 4px;
+}
+
+.archive-list a {
+    color: var(--navy);
+    text-decoration-line: underline;
+    text-decoration-color: var(--gold) !important;
+    text-decoration-thickness: 3px !important;
+    text-underline-offset: 0.25em;
+    text-decoration-skip-ink: none;
+}
+
+/* Archive listing */
+.archive-list {
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+.archive-result-count {
+    margin: 0 0 1.5rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+.archive-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: stretch;
+}
+
+/* Essay cards */
+.entry-card {
+    --accent: var(--red);
+    display: flex;
+    min-width: 0;
+    margin: 0;
+    position: relative;
+    font-family: var(--sans);
+    background: white;
+    border: 1px solid var(--gray);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.entry-card:nth-child(2n+2) {
+    --accent: var(--brown);
+}
+.entry-card:nth-child(3n+3) {
+    --accent: var(--dark-grey);
+}
+
+.entry-card:nth-child(4n+4) {
+    --accent: var(--purple);
+}
+.entry-card:nth-child(5n+5) {
+    --accent: var(--blue);
+}
+.entry-card:nth-child(6n+6) {
+    --accent: var(--teal);
+}
+
+/* The current markup uses entry-card-content twice: the outer
+   wrapper and the subtitle. Keep their layouts separate. */
+.entry-card > .entry-card-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    min-width: 0;
+    padding: 0 clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.entry-card-keyword {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 0.75rem 0.7rem;
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 1rem;
+}
+
+.entry-card-keyword > span {
+    z-index: 2;
+}
+
+.entry-card-keyword::after {
+    content: '';
+    position: absolute;
+    height: 2.7rem;
+    width: calc(100% + 2px);
+    left: -1px;
+    top: -1px;
+    z-index: 0;
+    background: var(--accent);
+}
+
+.entry-card-title {
+    margin: 0;
+
+    font-size: clamp(1.375rem, 1.8vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: normal;
+}
+
+.entry-card-author-date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-bottom: .75rem
+}
+
+.entry-card-author {
+    font-weight: 600;
+    color: var(--accent)
+}
+
+.entry-card-date {
+    color: var(--muted);
+}
+
+.entry-card-date::before {
+    content: '';
+    display: inline-block;
+    width: 0.3rem;
+    height: 0.3rem;
+    margin-inline-end: 0.65rem;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 0.16em;
+}
+
+.entry-card .entry-card-content > .entry-card-content,
+.entry-card-subtitle {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.entry-card .entry-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: .5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.entry-card a:hover {
+    background-color: var(--gold);
+    color: var(--navy);
+}
+
+.entry-card-link:hover::after {
+    transform: translateX(3px) rotate(45deg);
+}
+
+/* =========================================================
+   Single essay — UCHI essay page reference
+   ========================================================= */
+.essay {
+    
+    width: min(100%, 76.5vw);
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-block: clamp(2rem, 3.5vw, 4rem) clamp(2.5rem, 4.8vw, 5rem);
+    color: #222;
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.is-layout-constrained > .essay {
+    max-width: 1400px !important;
+}
+
+.essay-header {
+    position: relative;
+    display: block;
+    margin: 0 0 2rem;
+    padding: 0;
+    border: 0;
+}
+
+.essay-back-text {
+    display: block;
+    margin: 0 0 1rem;
+    color: var(--navy);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.essay .archive-back-link {
+    color: var(--muted);
+    font-weight: 400;
+    text-decoration: none;
+    margin-inline-end: 0.2em;
+}
+
+.essay .archive-back-link:hover {
+    color: var(--navy);
+    text-decoration: underline;
+}
+
+/* Compact uppercase taxonomy labels. */
+.essay-tags {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+    padding-inline-end: 3rem;
+}
+
+.essay-tags span {
+    display: inline-block;
+    padding: 5px 7px;
+    border: 0;
+    border-radius: 0;
+    background: var(--gray);
+    color: var(--navy);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+}
+
+.essay-tags span.highlight {
+    background: var(--keyword);
+    color: #fff;
+}
+
+.essay-header > :is(h1, h2) {
+    margin: 0 0 0.35rem;
+    color: var(--navy);
+    font-family: var(--serif);
+    font-size: clamp(1.9rem, 2.5vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.essay-subtitle {
+    margin: 0 0 1.15rem;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: clamp(1.2rem, 1.65vw, 1.5rem);
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+
+.essay-author,
+.essay-date {
+    display: inline-block;
+    color: var(--navy);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.essay-author { font-weight: 700; }
+.essay-date { color: var(--muted); }
+
+/* Header, content and author biography share one left edge. */
+.essay-layout,
+.essay-main {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.essay-content,
+.essay-works-cited,
+.essay-author-description {
+    color: #222;
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: normal;
+}
+
+.essay-content > :first-child,
+.essay-works-cited > :first-child { margin-top: 0; }
+.essay-content > :last-child,
+.essay-works-cited > :last-child { margin-bottom: 0; }
+
+.essay-content :is(p, ul, ol, blockquote) {
+    margin-block: 0 1.5em;
+}
+
+.essay-content :is(h2, h3, h4, h5, h6),
+.essay-works-cited :is(h2, h3, h4) {
+    margin-block: 1.6em 0.65em;
+    color: var(--navy);
+    font-family: var(--serif);
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.essay-content :is(img, video) { max-width: 100%; height: auto; }
+.essay-content figure { max-width: 100%; margin: 1.5rem 0; }
+.essay-content figcaption { color: var(--muted); font-size: 0.875rem; }
+.essay-content blockquote {
+    padding-inline-start: 1.25rem;
+    border-inline-start: 3px solid var(--red);
+    font-style: italic;
+}
+.essay-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+.essay-content :is(th, td) {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gray);
+}
+
+/* Yellow underlines, not boxed buttons. */
+.essay .essay-author-link,
+.essay .essay-links :is(.essay-works-cited-link, .essay-permalink),
+.essay .essay-content a {
+    color: var(--navy);
+    text-decoration-line: underline;
+    text-decoration-color: var(--gold);
+    text-decoration-thickness: 3px !important;
+    text-underline-offset: 0.25em;
+    text-decoration-skip-ink: none;
+}
+
+.essay .essay-author-link,
+.essay .essay-links :is(.essay-works-cited-link, .essay-permalink) {
+    font-weight: 700;
+}
+
+.essay .essay-content a:hover,
+.essay a.essay-author-link:hover,
+.essay .essay-links a[href]:hover {
+    background-color: var(--gold);
+    color: var(--navy);
+}
+
+.essay a:focus-visible,
+.essay button:focus-visible,
+.essay summary:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 4px;
+}
+
+.essay-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding: 0;
+    border: 0;
+}
+
+.essay-links:not(:has(*)) { display: none; }
+.essay-links :is(.essay-works-cited-link, .essay-permalink) {
+    display: inline-block;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+/* Optional header permalink control (requires markup). */
+.essay .essay-permalink-icon {
+    position: absolute;
+    inset-block-start: 2.2rem;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f3f3f3;
+    color: var(--navy);
+    text-decoration: none;
+}
+.essay .essay-permalink-icon svg { width: 18px; height: 18px; }
+.essay .essay-permalink-icon:hover { background: var(--gold); }
+
+/* Optional inline Works Cited section. */
+.essay-works-cited {
+    margin-top: 2rem;
+    scroll-margin-top: 2rem;
+}
+.essay-works-cited p {
+    margin-block: 0 1em;
+    padding-inline-start: 2em;
+    text-indent: -2em;
+}
+
+/* Author biography — no gray panel. The burgundy/gold rule starts
+   at the viewport edge, rather than at the article's left edge. */
+.essay-footer {
+    position: relative;
+    margin-top: clamp(3.5rem, 3vw, 4rem);
+    padding: clamp(2.75rem, 3.25vw, 3.25rem) 0 0;
+    border: 0;
+    background: transparent;
+}
+.essay-footer:not(:has(*)) { display: none; }
+.essay-footer::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    left: calc((100% - 100vw) / 2);
+    width: min(26vw, 450px);
+    height: 8px;
+    background: linear-gradient(to right, var(--red) 0 78%, var(--gold) 78% 100%);
+    pointer-events: none;
+}
+.essay-footer > :is(h2, h3, h4) {
+    margin: 0 0 0.75rem;
+    color: var(--navy);
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 2.1vw, 2rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: normal;
+}
+.essay-footer .essay-author-link {
+    display: inline-block;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+.essay-author-description { margin: 0; }
+
+/* Archive listing and essay responsive behavior. */
+@media (max-width: 1000px) {
+    .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .essay { width: min(100%, 86vw); }
+}
+@media (max-width: 640px) {
+    .archive-grid { grid-template-columns: minmax(0, 1fr); }
+    .essay { width: min(100%, calc(100vw - 2rem)); padding-block: 2rem 3rem; }
+    .essay-header { margin-bottom: 1.5rem; }
+    .essay-categories { gap: 0.4rem; }
+    .essay-links { gap: 0.75rem 1.5rem; }
+    .essay-footer::before { width: 38vw; height: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .entry-card, .entry-card-link::after { transition: none; }
+}

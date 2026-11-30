@@ -109,6 +109,74 @@ function conerstone_child_humanities_enqueue_scripts()
 }
 
 
+/**
+ * Humanities Archive
+ */
 
+define('HUMANITIES_VERSION', '1.0.0');
+define('HUMANITIES_DIR', get_stylesheet_directory());
+define('HUMANITIES_URI', get_stylesheet_directory_uri());
 
+/**
+ * Archive functionality
+ */
+
+require_once HUMANITIES_DIR . '/inc/permissions.php';
+require_once HUMANITIES_DIR . '/inc/archive-queries.php';
+require_once HUMANITIES_DIR . '/inc/shortcodes.php';
+require_once HUMANITIES_DIR . '/inc/archive-forms.php';
+
+/**
+ * Archive styles and scripts
+ */
+
+function humanities_enqueue_assets() {
+
+  // Public archive, essay detail, and management pages.
+  if (
+    is_page('browse-archive') ||
+    is_singular('essay') ||
+    is_page('manage-archive')
+  ) {
+    wp_enqueue_style(
+      'humanities-archive',
+      HUMANITIES_URI . '/assets/css/archive.css',
+      [],
+      filemtime(
+        HUMANITIES_DIR . '/assets/css/archive.css'
+      )
+    );
+  }
+
+  // Archive listing and search.
+  if (is_page('browse-archive')) {
+    wp_enqueue_script(
+      'humanities-archive-list',
+      HUMANITIES_URI . '/assets/js/archive-list.js',
+      [],
+      filemtime(
+        HUMANITIES_DIR . '/assets/js/archive-list.js'
+      ),
+      true
+    );
+  }
+
+  // Archive management.
+  if (is_page('manage-archive')) {
+    wp_enqueue_style(
+      'humanities-management',
+      HUMANITIES_URI . '/assets/css/management.css',
+      ['humanities-archive'],
+      filemtime(
+        HUMANITIES_DIR . '/assets/css/management.css'
+      )
+    );
+  }
+}
+
+add_action(
+  'wp_enqueue_scripts',
+  'humanities_enqueue_assets',
+  100
+);
 
