@@ -31,7 +31,7 @@ $entries = $query->posts;
       <thead>
         <tr>
           <th scope="col">Title</th>
-          <th scope="col">Creator</th>
+          <th scope="col">author</th>
           <th scope="col">Status</th>
           <th scope="col">Last Modified</th>
           <th scope="col">Actions</th>
@@ -48,20 +48,20 @@ $entries = $query->posts;
             $title = get_the_title($entry_id);
             $status = get_post_status($entry_id);
 
-            $creator = get_field('creator', $entry_id);
-            $creator_name = 'Unknown';
+            $author = get_field('author', $entry_id);
+            $author_name = 'Unknown';
 
-            if(is_array($creator)) {
-              $creator_name = $creator['display_name'] ?? 'Unknown';
+            if(is_array($author)) {
+              $author_name = $author['display_name'] ?? 'Unknown';
 
-            } elseif($creator instanceof WP_User) {
-              $creator_name = $creator->display_name;
+            } elseif($author instanceof WP_User) {
+              $author_name = $author->display_name;
 
-            } elseif(is_numeric($creator)) {
-              $user = get_userdata((int) $creator);
+            } elseif(is_numeric($author)) {
+              $user = get_userdata((int) $author);
 
               if($user) {
-                $creator_name = $user->display_name;
+                $author_name = $user->display_name;
               }
             }
 
@@ -84,7 +84,7 @@ $entries = $query->posts;
             </td>
 
             <td>
-              <?= esc_html($creator_name) ?>
+              <?= esc_html($author_name) ?>
             </td>
 
             <td>

@@ -28,10 +28,13 @@ $tags = get_the_terms(
 
 $author_name = '';
 $author_description = '';
+$author_link = '';
+
 
 if($author instanceof WP_User) {
   $author_name = $author->display_name;
   $author_description = $author->description;
+  $author_link = get_author_posts_url($author->ID);
 } elseif(is_array($author)) {
   $author_name = $author['display_name'] ?? '';
   $author_description = $author['user_description'] ?? '';
@@ -43,6 +46,7 @@ if($author instanceof WP_User) {
     $author_description = $user->description;
   }
 }
+
 
 ?>
 
@@ -77,7 +81,7 @@ if($author instanceof WP_User) {
     <div class="essay-author-date">
       <?php if($author_name): ?>
           <p class="essay-author"
-          >By <a class="essay-author-link" href="" style="display:inline-block;height: 100%"><?= esc_html($author_name) ?></a></p>
+          >By <a class="essay-author-link" href="<?= esc_html($author_link); ?>" style="display:inline-block;height: 100%"><?= esc_html($author_name) ?></a></p>
       <?php endif; ?>
  <!--   <?php /*if($date): */?>
       <span class="essay-date"
@@ -101,12 +105,19 @@ if($author instanceof WP_User) {
 
       <div class="essay-links">
         <?php if($works_cited): ?>
-          <a class="essay-works-cited-link" href="">Works Cited</a>
+          <a class="essay-works-cited-link" tabindex="0">Works Cited</a>
+
         <?php endif; ?>
         <?php if($permalink): ?>
           <a class="essay-permalink" href="<?= esc_url($permalink) ?>">Permalink</a>
         <?php endif; ?>
       </div>
+
+        <?php if($works_cited): ?>
+        <div class="essay-works-cited-content">
+            <?= wp_kses_post($works_cited) ?>
+        </div>
+        <?php endif; ?>
 
     </div>
 

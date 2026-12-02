@@ -9,10 +9,118 @@ document.addEventListener('DOMContentLoaded', () => {
         h1.style.opacity = '0';
     }
 
+
+
     if (!form || !input || !results) return;
 
     let debounceTimer;
     let controller;
+
+    const keywordDropdown = document.querySelector(
+        '.archive-dropdown.keyword'
+    );
+
+    const keywordInputs = Array.from(
+        document.querySelectorAll(
+            '.archive-dropdown.keyword input[type="checkbox"]'
+        )
+    );
+
+    const keywordClear = document.querySelector(
+        '.archive-dropdown-clear.keyword'
+    );
+
+    function getSelectedKeywords() {
+        return keywordInputs
+            .filter(input => input.checked)
+            .map(input => input.value);
+    }
+
+    keywordInputs.forEach(input => {
+        input.addEventListener('change', () => {
+
+            clearTimeout(debounceTimer);
+
+            searchEssays();
+
+        });
+    });
+
+    keywordClear?.addEventListener('click', () => {
+
+        keywordInputs.forEach(input => {
+            input.checked = false;
+        });
+
+        clearTimeout(debounceTimer);
+
+        searchEssays();
+
+    });
+
+    const tagsDropdown = document.querySelector(
+        '.archive-dropdown.tags'
+    );
+
+    const tagsInputs = Array.from(
+        document.querySelectorAll('.archive-dropdown.tags input[type="checkbox"]')
+    );
+
+    const tagsClear = document.querySelector(
+        '.archive-dropdown-clear.tags'
+    );
+
+    function getSelectedTags() {
+        return tagsInputs
+            .filter(input => input.checked)
+            .map(input => input.value);
+    }
+
+    tagsInputs.forEach(input => {
+        input.addEventListener('change', () => {
+            clearTimeout(debounceTimer);
+
+            searchEssays();
+        })
+    })
+
+    tagsClear?.addEventListener('click', () => {
+        tagsInputs.forEach(input => {
+            input.checked = false;
+        });
+
+        clearTimeout(debounceTimer);
+
+        searchEssays();
+    })
+
+    const navigation = performance.getEntriesByType('navigation')[0];
+
+    if (navigation?.type === 'reload') {
+
+        const currentUrl = new URL(window.location.href);
+
+        let hasKeys = false;
+
+        for (const key of [...currentUrl.searchParams.keys()]) {
+            if(!hasKeys) hasKeys = true;
+            currentUrl.searchParams.delete(key);
+
+        }
+
+        keywordInputs.forEach(input => {
+            input.checked = false;
+        });
+
+        if(hasKeys) {
+            currentUrl.searchParams.delete('essay_page');
+
+            window.history.replaceState(null, '', currentUrl);
+
+            searchEssays();
+        }
+    }
+
 
     async function searchEssays() {
         controller?.abort();
@@ -23,6 +131,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const search = input.value.trim();
         const url = new URL(form.action, window.location.origin);
 
+        const currentUrl = new URL(window.location.href)
+
+
         if (search) {
             url.searchParams.set('essay_search', search);
         } else {
@@ -30,6 +141,83 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         url.searchParams.delete('essay_page');
+
+
+        for(const key of [...currentUrl.searchParams.keys()]) {
+            if(
+                key === 'essay_keyword' ||
+                key.startsWith('essay_keyword[')
+            ) {
+                currentUrl.searchParams.delete(key);
+            }
+        }
+
+
+        getSelectedKeywords().forEach(keyword => {
+            url.searchParams.append(
+                'essay_keyword[]',
+                keyword
+            )
+        })
+
+        for (const key of [...url.searchParams.keys()]) {
+            if (
+                key === 'essay_tag_filter' ||
+                key.startsWith('essay_tag_filter[')
+            ) {
+                url.searchParams.delete(key);
+            }
+        }
+
+        getSelectedTags().forEach(tag => {
+            url.searchParams.append('essay_tag_filter[]', tag);
+        });
+
+
+
+
+        document.addEventListener('click', event => {
+
+            if (
+                keywordDropdown &&
+                !keywordDropdown.contains(event.target)
+            ) {
+                keywordDropdown.open = false;
+            }
+
+            if(
+                tagsDropdown &&
+                !tagsDropdown.contains(event.target)
+            ) {
+                tagsDropdown.open = false;
+            }
+
+        });
+
+        keywordDropdown?.addEventListener('keydown', event => {
+
+            if (event.key === 'Escape' && keywordDropdown.open) {
+
+                event.preventDefault();
+
+                keywordDropdown.open = false;
+
+                keywordDropdown.querySelector('summary')?.focus();
+
+            }
+
+        });
+
+        tagsDropdown?.addEventListener('keydown', event => {
+
+            if(event.key === 'Escape' && tagsDropdown.open) {
+                event.preventDefault();
+
+                tagsDropdown.open = false;
+
+                tagsDropdown.querySelector('.summary')?.focus();
+            }
+        })
 
         results.classList.add('loading');
         results.setAttribute('aria-busy', 'true');

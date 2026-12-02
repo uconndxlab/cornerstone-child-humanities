@@ -2,6 +2,30 @@
 
 defined('ABSPATH') || exit;
 
+$selected_keywords = [];
+
+$raw_keywords = $_GET['essay_keyword'] ?? [];
+
+if(is_array($raw_keywords)) {
+    foreach($raw_keywords as $keyword) {
+        if(!is_string($keyword)) continue;
+
+        $keyword = sanitize_text_field(
+            wp_unslash($keyword)
+        );
+
+        if($keyword !== '') {
+            $selected_keywords[] = $keyword;
+        }
+    }
+
+    $selected_keywords = array_values(
+        array_unique($selected_keywords)
+    );
+}
+
+$keywords = humanities_get_keywords();
+
 $search = isset($_GET['essay_search']) &&
 is_string($_GET['essay_search'])
         ? sanitize_text_field(wp_unslash($_GET['essay_search']))
@@ -11,9 +35,35 @@ $page = isset($_GET['essay_page'])
         ? max(1, absint($_GET['essay_page']))
         : 1;
 
+
+$tags = get_terms([
+        'taxonomy'   => 'essay_tags',
+        'hide_empty' => true,
+        'orderby'    => 'name',
+        'order'      => 'ASC',
+]);
+
+$selected_tags = [];
+
+$raw_tags = $_GET['essay_tag_filter'] ?? [];
+
+if(is_array($raw_tags)) {
+    foreach($raw_tags as $tag) {
+        if(!is_string($tag)) continue;
+
+        $tag = sanitize_text_field($tag);
+
+        if($tag !== '') {
+            $selected_tags[] = $tag;
+        }
+    }
+    $selected_tags = array_values(array_unique($selected_tags));
+}
+
+$query = humanities_get_public_entries($search, $page, $selected_keywords, $selected_tags);
+
 $page_url = get_permalink(get_queried_object_id());
 
-$query = humanities_get_public_entries($search, $page);
 
 ?>
 
@@ -25,45 +75,69 @@ $query = humanities_get_public_entries($search, $page);
 
 <section class="archive-list">
 
-    <form
-            class="archive-search"
-            method="GET"
-            action="<?= esc_url($page_url) ?>"
-            role="search"
-    >
+    <div class="archive-search-filter">
+        <form
+                class="archive-search"
+                method="GET"
+                action="<?= esc_url($page_url) ?>"
+                role="search"
+        >
 
-        <label for="essay-search">
-            Search Essays
-        </label>
-
-        <div class="archive-search-input-wrap">
-
-            <input
-                    type="search"
-                    id="essay-search"
-                    name="essay_search"
-                    placeholder="Search by keyword, title, author..."
-                    value="<?= esc_attr($search) ?>"
-            >
-
-            <button type="submit">
+            <label for="essay-search">
                 Search
-            </button>
+            </label>
 
+            <div class="archive-search-input-wrap">
+
+                <input
+                        type="search"
+                        id="essay-search"
+                        name="essay_search"
+                        placeholder="Search..."
+                        value="<?= esc_attr($search) ?>"
+                >
+
+            </div>
+
+            <?php if($search !== ''): ?>
+
+                <a
+                        class="archive-search-clear"
+                        href="<?= esc_url($page_url) ?>"
+                >
+                    Clear search
+                </a>
+
+            <?php endif; ?>
+
+        </form>
+
+        <div class="archive-filter-wrap keyword">
+            <?php get_template_part(
+                    'template-parts/archive/filter-keyword',
+                    null,
+                    [
+                        'keywords' => $keywords,
+                        'selected_keywords' => $selected_keywords
+                    ]
+            )
+            ?>
         </div>
 
-        <?php if($search !== ''): ?>
+        <div class="archive-filter-wrap tags">
+            <?php get_template_part(
+                    'template-parts/archive/filter-tags',
+                    null,
+                    [
+                            'tags' => $tags,
+                            'selected_tags' => $selected_tags
+                    ]
+            )
+            ?>
+        </div>
+    </div>
 
-            <a
-                    class="archive-search-clear"
-                    href="<?= esc_url($page_url) ?>"
-            >
-                Clear search
-            </a>
 
-        <?php endif; ?>
-
-    </form>
 
     <div id="archive-results" aria-live="polite">
 
@@ -124,23 +198,36 @@ $query = humanities_get_public_entries($search, $page);
 
                     <?= wp_kses_post(paginate_links([
                             'base' => str_replace(
-                                    '999999999',
-                                    '%#%',
-                                    add_query_arg(
-                                            'essay_page',
-                                            999999999,
-                                            $page_url
-                                    )
+                                '999999999',
+                                '%#%',
+                                add_query_arg(
+                                        'essay_page',
+                                        999999999,
+                                        $page_url
+                                )
                             ),
                             'format'    => '',
                             'current'   => $page,
                             'total'     => $query->max_num_pages,
                             'prev_text' => '&lsaquo; Previous',
                             'next_text' => 'Next &rsaquo;',
-                            'add_args'  => $search !== ''
-                                    ? ['essay_search' => rawurlencode($search)]
-                                    : [],
-                    ])) ?>
+                                'add_args' => array_filter([
+                                    'essay_search' => rawurlencode($search),
+                                    'essay_keyword' => array_map(
+                                            'rawurlencode',
+                                            $selected_keywords
+                                    ),
+                                    'essay_tag_filter' => array_map(
+                                            'rawurlencode',
+                                            $selected_tags
+                                    ),
+                                ], static function($value) {
+                                    return $value !== '' && $value !== [];
+                                })
+                            ]
+
+
+                    )) ?>
 
                 </nav>
 

@@ -2,21 +2,66 @@
 
 defined('ABSPATH') || exit;
 
-function humanities_get_public_entries($search = '', $page = 1) {
-    $args = [
-      'post_type'       => 'essay',
-      'post_status'     => 'publish',
-      'posts_per_page'  => 12,
-      'paged'           => max(1, $page),
-      'orderby'         => 'date',
-      'order'           => 'DESC',
-      'has_password'    => false,
-      's' => $search,
-      'humanities_essay_search' => true,
+function humanities_get_public_entries(
+  $search = '',
+  $page = 1,
+  $keywords = [],
+  $tags = [],
+  $author = null
+) {
+
+  $args = [
+    'post_type'       => 'essay',
+    'post_status'     => 'publish',
+    'posts_per_page'  => 12,
+    'paged'           => max(1, $page),
+    'orderby'         => 'date',
+    'order'           => 'DESC',
+    'has_password'    => false,
+    's'               => $search,
+    'humanities_essay_search' => true,
+  ];
+
+  if (!empty($keywords)) {
+    $args['meta_query'] = [
+      [
+        'key'     => 'keyword',
+        'value'   => $keywords,
+        'compare' => 'IN',
+      ],
+    ];
+  }
+
+  if(!empty($tags)) {
+    $args['tax_query'] = [
+      [
+        'taxonomy'  => 'essay_tags',
+        'field'     => 'name',
+        'terms'   => $tags,
+        'operator' => 'IN'
+      ]
+
     ];
 
-    return new WP_Query($args);
+  }
+
+  if($author instanceof WP_User) {
+    $userID = $author->ID;
+    if($userID) {
+      $args['meta_query'] = [
+        [
+          'key'     => 'author',
+          'value'   => $userID,
+          'compare' => '='
+        ],
+      ];
+    }
+  }
+
+  return new WP_Query($args);
 }
+
+
 
 function humanities_get_management_entries($page = 1) {
   $args = [
@@ -123,3 +168,25 @@ add_filter(
   10,
   2
 );
+
+function humanities_get_keywords() {
+  global $wpdb;
+
+  return $wpdb->get_col(
+    $wpdb->prepare(
+      "SELECT DISTINCT pm.meta_value
+            FROM {$wpdb->postmeta} pm
+            INNER JOIN {$wpdb->posts} p
+                ON p.ID = pm.post_id
+            WHERE pm.meta_key = %s
+                AND p.post_type = %s
+                AND p.post_status = 'publish'
+                AND p.post_password = ''
+                AND TRIM(pm.meta_value) != ''
+            ORDER BY pm.meta_value ASC",
+      'keyword',
+      'essay'
+    )
+  );
+}
+

@@ -172,6 +172,16 @@ function humanities_enqueue_assets() {
       )
     );
   }
+
+  if(is_singular('essay')) {
+    wp_enqueue_script(
+      'humanities-single-essay',
+      HUMANITIES_URI . '/assets/js/single-essay.js',
+      [],
+      filemtime(HUMANITIES_DIR . '/assets/js/single-essay.js'),
+      true
+    );
+  }
 }
 
 add_action(

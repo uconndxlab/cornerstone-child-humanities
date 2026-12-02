@@ -26,7 +26,7 @@ $create_url = add_query_arg(
   <header class="dashboard-header">
 
     <div>
-      <p>View, create and manage archive entries.</p>
+      <p>View, create and manage archived essays.</p>
     </div>
 
     <a

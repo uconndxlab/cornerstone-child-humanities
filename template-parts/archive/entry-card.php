@@ -8,7 +8,7 @@ $args = $args ?? [];
 $entry = $args['entry'] ?? null;
 
 if (!$entry instanceof WP_Post) {
-  return;
+    return;
 }
 
 $entry_id = $entry->ID;
@@ -26,55 +26,76 @@ $author = get_field('author', $entry_id);
 $essay_content = get_field('essay_content', $entry_id);
 $works_cited = get_field('works_cited', $entry_id);
 $date = get_field('entry_date', $entry_id);
-
-
+$essay_content = get_field('essay_content', $entry_id);
 
 ?>
 
 <article class="entry-card">
 
 
-  <div class="entry-card-content">
+    <div class="entry-card-content">
 
-    <?php if($keyword): ?>
-      <div class="entry-card-keyword">
-          <span><?= esc_html($keyword) ?></span>
+        <?php if($keyword): ?>
+            <div class="entry-card-keyword">
+                <span><?= esc_html($keyword) ?></span>
 
-      </div>
-    <?php endif; ?>
+            </div>
+        <?php endif; ?>
 
-    <h2 class="entry-card-title">
-      <?= esc_html($title); ?>
-    </h2>
+        <h2 class="entry-card-title">
+            <?= esc_html($title); ?>
+        </h2>
 
-    <?php if($author && $date): ?>
+        <?php if($author && $date): ?>
 
-      <div class="entry-card-author-date">
+            <div class="entry-card-author-date">
         <span class="entry-card-author">
           <?= $author->display_name ?>
         </span>
 
-        <span class="entry-card-date">
+                <span class="entry-card-date">
           <?= esc_html($date) ?>
         </span>
-      </div>
+            </div>
 
-    <?php endif; ?>
+        <?php endif; ?>
 
-    <?php if($subtitle): ?>
-      <div class="entry-card-subtitle">
-        <?= esc_html($subtitle) ?>
-      </div>
-    <?php endif; ?>
+        <div class="entry-card-subtitle">
+            <?php
+            if($subtitle) {
+                echo(esc_html($subtitle));
+            } else {
+                $firstP = strpos($essay_content, '<p>');
+                $firstPEnd = strpos($essay_content, '</p>');
 
-    <a
-      class="entry-card-link"
-      href="<?= esc_url($link); ?>"
-      aria-label="<?= esc_attr('Read More: ' . $title); ?>"
-    >
-      Read More &gt;
-    </a>
+                $start = $firstP + 3;
+                $end = $firstPEnd;
+                $truncate = false;
 
-  </div>
+                $string = substr($essay_content, $start, $end - $start);
+
+                $end = min($end, 150);
+
+                $truncate_pos = strpos($string, ' ', $end - 15);
+
+                $final = substr($string, 0, $truncate_pos);
+
+                echo(esc_html($final . '...'));
+            }
+
+
+
+            ?>
+        </div>
+
+        <a
+                class="entry-card-link"
+                href="<?= esc_url($link); ?>"
+                aria-label="<?= esc_attr('Read More: ' . $title); ?>"
+        >
+            Read More &gt;
+        </a>
+
+    </div>
 
 </article>

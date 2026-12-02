@@ -21,7 +21,7 @@ function humanities_can_edit_entry($entry_id) {
     return false;
   }
 
-  if($entry->post_type !== 'archive_entry') {
+  if($entry->post_type !== 'essay') {
     return false;
   }
 

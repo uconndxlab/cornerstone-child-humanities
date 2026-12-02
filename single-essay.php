@@ -6,9 +6,11 @@ get_header();
 
 ?>
 
-  <main id="primary" class="humanities-essay-page">
+  <main id="primary" class="humanities-author-page">
+
 
     <?php echo do_shortcode('[humanities_entry]'); ?>
+
 
   </main>
 

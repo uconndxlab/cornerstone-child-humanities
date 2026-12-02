@@ -15,7 +15,7 @@ $entry = get_post($entry_id);
 <section class="archive-edit-entry">
 
   <a href="<?= esc_url(home_url('/manage-archive/')); ?>">
-    &larr; Back to Management
+    &larr; Dashboard
   </a>
 
   <h2>Edit Archive Entry</h2>

@@ -94,3 +94,25 @@ add_shortcode(
   'manage_archive',
   'humanities_manage_archive_shortcode'
 );
+
+function humanities_author_content_shortcode() {
+
+  $author_id = get_queried_object_id();
+  $author = get_user_by('ID', $author_id);
+
+  ob_start();
+
+  get_template_part('template-parts/archive/author-details',
+    null,
+    ['author' => $author]
+  );
+
+
+
+  return ob_get_clean();
+}
+
+add_shortcode(
+  'humanities_author_content',
+  'humanities_author_content_shortcode'
+);
